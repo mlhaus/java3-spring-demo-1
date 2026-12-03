@@ -51,7 +51,7 @@ public record ShoeSearchCriteria(String q, Integer decade, String league, String
         add(params, "tag", tag);
         add(params, "sort", sort == ShoeSort.LATEST ? null : sort.param());
         add(params, "page", targetPage > 1 ? targetPage : null);
-        return params.isEmpty() ? "/" : "/?" + String.join("&", params);
+        return params.isEmpty() ? "/shoes" : "/shoes?" + String.join("&", params);
     }
 
     private static void add(List<String> params, String name, Object value) {

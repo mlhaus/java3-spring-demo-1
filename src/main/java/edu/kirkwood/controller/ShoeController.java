@@ -19,7 +19,7 @@ public class ShoeController {
     private final ShoeService shoeService;
 
     /** The results page. Every parameter is optional and invalid values fall back to defaults. */
-    @GetMapping("/")
+    @GetMapping("/shoes")
     public String list(@RequestParam(required = false) String q,
                        @RequestParam(required = false) String decade,
                        @RequestParam(required = false) String league,

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'"
+      xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{app.title}">Signature Shoe Database</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body class="page-list">
+<main class="wrap">
+    <h1 class="visually-hidden" th:text="#{app.title}">Signature Shoe Database</h1>
+
+    <form class="search" method="get" th:action="@{/shoes}" role="search">
+        <div class="search-row">
+            <div class="search-field">
+                <label class="visually-hidden" for="q" th:text="#{search.label}">Search</label>
+                <input id="q" name="q" type="search" maxlength="100" autocomplete="off"
+                       th:value="${criteria.q}" th:placeholder="#{search.placeholder}">
+                <button class="search-button" type="submit" th:aria-label="#{search.submit}">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                        <circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <path d="M16 16l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+            <a class="pill pill-outline" th:href="@{/shoes}" th:text="#{search.clear}">Clear All</a>
+        </div>
+
+        <div class="filters">
+            <label class="select">
+                <span class="visually-hidden" th:text="#{filter.decade}">Decade</span>
+                <select name="decade" data-autosubmit th:classappend="${criteria.decade != null} ? 'is-set'">
+                    <option value="" th:text="#{filter.decade}">Decade</option>
+                    <option th:each="d : ${options.decades}" th:value="${d}" th:selected="${d == criteria.decade}"
+                            th:text="#{filter.decade.option(${#strings.toString(d)})}">1990s</option>
+                </select>
+            </label>
+            <label class="select">
+                <span class="visually-hidden" th:text="#{filter.league}">League</span>
+                <select name="league" data-autosubmit th:classappend="${criteria.league != null} ? 'is-set'">
+                    <option value="" th:text="#{filter.league}">League</option>
+                    <option th:each="l : ${options.leagues}" th:value="${l}" th:text="${l}"
+                            th:selected="${#strings.equalsIgnoreCase(l, criteria.league)}">NBA</option>
+                </select>
+            </label>
+            <label class="select">
+                <span class="visually-hidden" th:text="#{filter.tag}">Tag</span>
+                <select name="tag" data-autosubmit th:classappend="${criteria.tag != null} ? 'is-set'">
+                    <option value="" th:text="#{filter.tag}">Tag</option>
+                    <option th:each="t : ${options.tags}" th:value="${t}" th:text="${t}"
+                            th:selected="${#strings.equalsIgnoreCase(t, criteria.tag)}">Iconic</option>
+                </select>
+            </label>
+            <label class="select select-outline">
+                <span class="visually-hidden" th:text="#{filter.sort}">Sort by</span>
+                <select name="sort" data-autosubmit data-default="latest">
+                    <option value="latest" th:text="#{sort.latest}"
+                            th:selected="${criteria.sort.param() == 'latest'}">Latest</option>
+                    <option value="oldest" th:text="#{sort.oldest}"
+                            th:selected="${criteria.sort.param() == 'oldest'}">Oldest</option>
+                    <option value="az" th:text="#{sort.az}"
+                            th:selected="${criteria.sort.param() == 'az'}">A to Z</option>
+                    <option value="za" th:text="#{sort.za}"
+                            th:selected="${criteria.sort.param() == 'za'}">Z to A</option>
+                </select>
+            </label>
+            <label class="select select-outline">
+                <span class="visually-hidden" th:text="#{lang.change}">Language</span>
+                <select name="lang" data-autosubmit th:aria-label="#{lang.change}">
+                    <option value="en" th:selected="${#locale.language == 'en'}">English</option>
+                    <option value="es" th:selected="${#locale.language == 'es'}">Español</option>
+                    <option value="ar" th:selected="${#locale.language == 'ar'}">العربية</option>
+                </select>
+            </label>
+        </div>
+    </form>
+
+    <p class="visually-hidden" role="status"
+       th:text="${total == 1} ? #{results.count.one} : #{results.count.many(${total})}">195 shoes</p>
+
+    <nav class="pager" th:fragment="pager" th:if="${nav.total > 1}" th:aria-label="#{pager.label}">
+        <a th:if="${nav.hasPrevious()}" th:href="${criteria.urlForPage(1)}" th:text="#{pager.first}">First</a>
+        <span th:unless="${nav.hasPrevious()}" class="is-disabled" th:text="#{pager.first}">First</span>
+
+        <a th:if="${nav.hasPrevious()}" class="arrow" rel="prev"
+           th:href="${criteria.urlForPage(nav.current - 1)}" th:aria-label="#{pager.previous}">&lt;</a>
+        <span th:unless="${nav.hasPrevious()}" class="arrow is-disabled" aria-hidden="true">&lt;</span>
+
+        <th:block th:each="n : ${nav.numbers}">
+            <span th:if="${n == nav.current}" class="is-current" aria-current="page" th:text="${n}">1</span>
+            <a th:unless="${n == nav.current}" th:href="${criteria.urlForPage(n)}" th:text="${n}">2</a>
+        </th:block>
+
+        <a th:if="${nav.hasNext()}" class="arrow" rel="next"
+           th:href="${criteria.urlForPage(nav.current + 1)}" th:aria-label="#{pager.next}">&gt;</a>
+        <span th:unless="${nav.hasNext()}" class="arrow is-disabled" aria-hidden="true">&gt;</span>
+
+        <a th:if="${nav.hasNext()}" th:href="${criteria.urlForPage(nav.total)}" th:text="#{pager.last}">Last</a>
+        <span th:unless="${nav.hasNext()}" class="is-disabled" th:text="#{pager.last}">Last</span>
+    </nav>
+
+    <div class="empty" th:if="${#lists.isEmpty(cards)}">
+        <p th:text="#{results.empty}">No shoes match your search.</p>
+        <a class="pill pill-outline" th:href="@{/shoes}" th:text="#{search.clear}">Clear All</a>
+    </div>
+
+    <ul class="grid" th:unless="${#lists.isEmpty(cards)}">
+        <li th:each="card : ${cards}">
+            <a class="card" data-detail th:href="@{/shoes/{id}(id=${card.id})}">
+                <div class="card-media">
+                    <img th:if="${card.imageUrl}" th:src="${card.imageUrl}" alt=""
+                         width="712" height="480" loading="lazy" decoding="async">
+                    <span class="badge" th:if="${card.badge}" th:text="${card.badge}">Newest</span>
+                </div>
+                <div class="card-body">
+                    <h2 class="card-title" th:text="${card.name}">Adidas D.O.N. Issue</h2>
+                    <p class="card-athlete" th:text="${card.athleteName}">Donovan Mitchell</p>
+                    <p class="card-meta">
+                        <span th:text="${card.years}">2019—2025</span>
+                        <span class="dot" aria-hidden="true">&bull;</span>
+                        <span th:text="${card.modelCount == 1} ? #{models.one} : #{models.many(${card.modelCount})}">7 models</span>
+                    </p>
+                </div>
+            </a>
+        </li>
+    </ul>
+
+    <div th:replace="~{:: pager}"></div>
+</main>
+
+<dialog class="detail-dialog" id="detail-dialog"
+        th:data-loading="#{detail.loading}" th:data-failed="#{detail.failed}">
+    <div class="detail-dialog-content"></div>
+</dialog>
+</body>
+</html>
